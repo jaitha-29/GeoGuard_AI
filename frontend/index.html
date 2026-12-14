@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GeoGuard AI | Land Monitoring System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <div class="logo">GeoGuard AI</div>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#map-section">Live Map</a>
+            <a href="#comparison">Image Comparison</a>
+            <a href="#land-classification">Land Classification</a>
+            <a href="#ai-land-cover">AI Land Cover</a>
+            <a href="#about">About</a>
+        </nav>
+    </header>
+
+
+    <!-- Home Section -->
+    <section class="hero" id="home">
+
+        <h1>AI-Powered Land Monitoring System</h1>
+
+        <p>
+            Detect and monitor potential illegal land encroachment
+            using satellite imagery and artificial intelligence.
+        </p>
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="placeInput"
+                placeholder="Search a place in India..."
+            >
+
+            <button onclick="searchLocation()">
+                Search Location
+            </button>
+
+        </div>
+
+        <p id="result"></p>
+
+    </section>
+
+
+    <!-- Government Dashboard -->
+    <section class="dashboard" id="dashboard">
+
+        <h2>Government Monitoring Dashboard</h2>
+
+        <div class="dashboard-cards">
+
+            <div class="card">
+                <h3>Locations Monitored</h3>
+                <p>0</p>
+            </div>
+
+            <div class="card">
+                <h3>Potential Encroachments</h3>
+                <p>0</p>
+            </div>
+
+            <div class="card">
+                <h3>Areas Under Review</h3>
+                <p>0</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Interactive Map -->
+    <section class="map-section" id="map-section">
+
+        <h2>Interactive India Monitoring Map</h2>
+
+        <p>
+            Search for a location to display it on the map.
+        </p>
+
+        <div id="map"></div>
+
+    </section>
+
+
+    <!-- Satellite Image Comparison -->
+    <section class="comparison-section" id="comparison">
+
+        <h2>Satellite Image Comparison</h2>
+
+        <p>
+            Compare older and recent Sentinel-2 satellite images
+            of the same location.
+        </p>
+
+
+        <!-- Date Selection -->
+        <div class="date-selection">
+
+            <div class="date-box">
+
+                <label for="beforeDate">
+                    Before Image Date
+                </label>
+
+                <input
+                    type="date"
+                    id="beforeDate"
+                >
+
+            </div>
+
+            <div class="date-box">
+
+                <label for="afterDate">
+                    After Image Date
+                </label>
+
+                <input
+                    type="date"
+                    id="afterDate"
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- Compare Button -->
+        <button
+            class="compare-button"
+            onclick="compareSatelliteImages()"
+        >
+            Compare Satellite Images
+        </button>
+
+
+        <p id="comparisonResult">
+            Search for a location and select two dates.
+        </p>
+
+
+        <!-- Before and After Images -->
+        <div class="comparison-images">
+
+            <div class="image-card">
+
+                <h3>Before – Older Image</h3>
+
+                <img
+                    id="beforeImage"
+                    alt="Older satellite image"
+                >
+
+                <p id="beforeStatus">
+                    Image not loaded yet
+                </p>
+
+            </div>
+
+            <div class="image-card">
+
+                <h3>After – Recent Image</h3>
+
+                <img
+                    id="afterImage"
+                    alt="Recent satellite image"
+                >
+
+                <p id="afterStatus">
+                    Image not loaded yet
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Cloud Coverage and Image Quality -->
+        <div class="cloud-analysis-section" id="cloud-analysis">
+
+            <h2>Cloud Coverage and Image Quality Analysis</h2>
+
+            <p>
+                Analyze both satellite dates using Sentinel-2
+                Scene Classification Layer (SCL).
+                Natural satellite images retain their visible clouds,
+                while a separate mask identifies pixels excluded
+                from land-change analysis.
+            </p>
+
+            <button
+                class="compare-button"
+                id="cloudAnalysisButton"
+                onclick="analyzeCloudCoverage()"
+            >
+                Analyze Cloud Coverage
+            </button>
+
+            <p id="cloudAnalysisStatus">
+                Select a location and both dates above,
+                then run cloud analysis.
+            </p>
+
+
+            <!-- Cloud Statistics -->
+            <div class="detection-stats">
+
+                <div class="stat-card">
+                    <h3>Before Excluded Pixels</h3>
+                    <p id="beforeCloudCoverage">0%</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>After Excluded Pixels</h3>
+                    <p id="afterCloudCoverage">0%</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Before Valid Pixels</h3>
+                    <p id="beforeCloudValidPixels">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>After Valid Pixels</h3>
+                    <p id="afterCloudValidPixels">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Common Valid Coverage</h3>
+                    <p id="commonValidCoverage">Not calculated</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Pixels Compared</h3>
+                    <p id="cloudValidPixels">0</p>
+                </div>
+
+            </div>
+
+
+            <!-- Natural Satellite Images -->
+            <div class="classification-results">
+
+                <h3>Natural Satellite Images</h3>
+
+                <p>
+                    Original RGB satellite appearance, including
+                    visible clouds and cloud shadows.
+                </p>
+
+                <div class="comparison-images">
+
+                    <div class="image-card">
+
+                        <h3>Before – Natural Satellite Image</h3>
+
+                        <img
+                            id="cloudBeforeNaturalImage"
+                            alt="Before natural satellite image"
+                        >
+
+                        <p id="cloudBeforeNaturalStatus">
+                            Image not loaded yet
+                        </p>
+
+                    </div>
+
+                    <div class="image-card">
+
+                        <h3>After – Natural Satellite Image</h3>
+
+                        <img
+                            id="cloudAfterNaturalImage"
+                            alt="After natural satellite image"
+                        >
+
+                        <p id="cloudAfterNaturalStatus">
+                            Image not loaded yet
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Cloud Detection Masks -->
+            <div class="classification-results">
+
+                <h3>Cloud and Image-Quality Detection Masks</h3>
+
+                <p>
+                    White pixels indicate pixels excluded from
+                    analysis. Black pixels indicate pixels not
+                    excluded by the selected SCL quality filter.
+                </p>
+
+                <div class="comparison-images">
+
+                    <div class="image-card">
+
+                        <h3>Before – Detection Mask</h3>
+
+                        <img
+                            id="cloudBeforeMaskImage"
+                            alt="Before cloud and quality detection mask"
+                        >
+
+                        <p id="cloudBeforeMaskStatus">
+                            Detection mask not generated yet
+                        </p>
+
+                    </div>
+
+                    <div class="image-card">
+
+                        <h3>After – Detection Mask</h3>
+
+                        <img
+                            id="cloudAfterMaskImage"
+                            alt="After cloud and quality detection mask"
+                        >
+
+                        <p id="cloudAfterMaskStatus">
+                            Detection mask not generated yet
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <p class="detection-note">
+                Excluded pixels include clouds, cloud shadows,
+                cirrus, snow, defective pixels and no-data pixels.
+                The excluded percentage is therefore not a
+                cloud-only percentage. The natural images remain
+                unmasked. Common valid coverage must be calculated
+                from the intersection of both valid-pixel masks.
+            </p>
+
+        </div>
+
+
+        <!-- Change Detection Results -->
+        <div class="detection-section">
+
+            <h2>AI Change Detection Results</h2>
+
+            <p>
+                Changed image regions are highlighted in red.
+            </p>
+
+            <div class="detection-card">
+
+                <h3>Detected Land Changes</h3>
+
+                <img
+                    id="highlightedImage"
+                    alt="Satellite image with changed regions highlighted in red"
+                >
+
+                <p id="detectionStatus">
+                    Waiting for satellite comparison.
+                </p>
+
+            </div>
+
+
+            <!-- Detection Statistics -->
+            <div class="detection-stats">
+
+                <div class="stat-card">
+                    <h3>Changed Pixels</h3>
+                    <p id="changedPixels">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Valid Pixels</h3>
+                    <p id="totalPixels">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Change Percentage</h3>
+                    <p id="changePercentage">0%</p>
+                </div>
+
+            </div>
+
+
+            <p class="detection-note">
+                These are preliminary image-difference results,
+                not verified illegal encroachment findings.
+                Officer review and official land records are required.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- Multispectral Land Classification -->
+    <section class="land-classification-section" id="land-classification">
+
+        <h2>Multispectral Land Classification</h2>
+
+        <p>
+            Analyze satellite spectral bands to estimate changes
+            in vegetation, built-up surfaces and water.
+        </p>
+
+        <button
+            class="compare-button"
+            id="landAnalysisButton"
+            onclick="analyzeLandClassification()"
+        >
+            Analyze Land Classification
+        </button>
+
+        <p id="landAnalysisStatus">
+            Select a location and both satellite dates above,
+            then start the multispectral analysis.
+        </p>
+
+
+        <div class="detection-stats">
+
+            <div class="stat-card">
+                <h3>Valid Pixels</h3>
+                <p id="validPixels">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Invalid Pixels</h3>
+                <p id="invalidPixels">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Changed Pixels</h3>
+                <p id="classifiedChangedPixels">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Change</h3>
+                <p id="classifiedChangePercentage">0%</p>
+            </div>
+
+        </div>
+
+
+        <div class="classification-results">
+
+            <h3>Category-wise Land Changes</h3>
+
+            <div class="classification-grid">
+
+                <div class="stat-card">
+                    <h4>New Construction</h4>
+                    <p id="newConstructionPixels">0 pixels</p>
+                    <span id="newConstructionPercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Vegetation Growth</h4>
+                    <p id="vegetationGrowthPixels">0 pixels</p>
+                    <span id="vegetationGrowthPercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Vegetation Removal</h4>
+                    <p id="vegetationRemovalPixels">0 pixels</p>
+                    <span id="vegetationRemovalPercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Built-up Removal</h4>
+                    <p id="builtupRemovalPixels">0 pixels</p>
+                    <span id="builtupRemovalPercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Water Increase</h4>
+                    <p id="waterIncreasePixels">0 pixels</p>
+                    <span id="waterIncreasePercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Water Decrease</h4>
+                    <p id="waterDecreasePixels">0 pixels</p>
+                    <span id="waterDecreasePercentage">0%</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <p class="detection-note">
+            Classification uses Sentinel-2 spectral indices and
+            preliminary thresholds. Results do not prove illegal encroachment.
+        </p>
+
+    </section>
+
+
+    <!-- AI Land-Cover Analysis -->
+    <section class="ai-land-cover-section" id="ai-land-cover">
+
+        <h2>AI-Powered Land-Cover Analysis</h2>
+
+        <p>
+            Use a Random Forest machine-learning model to estimate
+            land-cover categories from Sentinel-2 satellite imagery.
+        </p>
+
+        <button
+            class="compare-button"
+            id="aiLandCoverButton"
+            onclick="analyzeAILandCover()"
+        >
+            Run AI Land-Cover Analysis
+        </button>
+
+        <p id="aiLandCoverStatus">
+            Search for a location and select an image date
+            to begin AI land-cover analysis.
+        </p>
+
+
+        <!-- AI Summary Statistics -->
+        <div class="detection-stats">
+
+            <div class="stat-card">
+                <h3>Total Pixels</h3>
+                <p id="aiTotalPixels">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Valid Pixels</h3>
+                <p id="aiValidPixels">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Invalid Pixels</h3>
+                <p id="aiInvalidPixels">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Confidence</h3>
+                <p id="aiAverageConfidence">0%</p>
+            </div>
+
+        </div>
+
+
+        <!-- AI Category Results -->
+        <div class="classification-results">
+
+            <h3>AI-Predicted Land-Cover Categories</h3>
+
+            <div class="classification-grid">
+
+                <div class="stat-card">
+                    <h4>Vegetation</h4>
+                    <p id="aiVegetationPixels">0 pixels</p>
+                    <span id="aiVegetationPercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Water</h4>
+                    <p id="aiWaterPixels">0 pixels</p>
+                    <span id="aiWaterPercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Built-up</h4>
+                    <p id="aiBuiltupPixels">0 pixels</p>
+                    <span id="aiBuiltupPercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Bare Soil</h4>
+                    <p id="aiBareSoilPixels">0 pixels</p>
+                    <span id="aiBareSoilPercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Agriculture</h4>
+                    <p id="aiAgriculturePixels">0 pixels</p>
+                    <span id="aiAgriculturePercentage">0%</span>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Road</h4>
+                    <p id="aiRoadPixels">0 pixels</p>
+                    <span id="aiRoadPercentage">0%</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <p id="aiLandCoverWarning" class="detection-note">
+            Prototype model trained on synthetic data.
+            Predictions are experimental and require validation
+            using real labelled satellite imagery.
+        </p>
+
+    </section>
+
+
+    <!-- About Section -->
+    <section class="about" id="about">
+
+        <h2>About GeoGuard AI</h2>
+
+        <p>
+            GeoGuard AI is a satellite-based land monitoring
+            platform designed to identify potential land changes
+            and support government monitoring.
+        </p>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <p>
+            © 2026 GeoGuard AI | Smart Land Monitoring System
+        </p>
+
+    </footer>
+
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Application JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+# Secret credentials
+.env
+backend/.env
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Database
+*.db
+
+# Temporary files
+*.log
